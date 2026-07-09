@@ -1,7 +1,8 @@
 {
   "version": 2,
   "installCommand": "npm install",
-  "buildCommand": "npx prisma generate",
+  "buildCommand": "npx prisma generate && mkdir -p public && echo OK > public/index.html",
+  "outputDirectory": "public",
   "env": {
     "NODE_VERSION": "20.x"
   }
