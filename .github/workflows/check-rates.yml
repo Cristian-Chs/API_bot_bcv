@@ -1,0 +1,14 @@
+name: Check Rates
+
+on:
+  schedule:
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call check-rates endpoint
+        run: |
+          curl -s "https://api-bot-bcv.vercel.app/api/check-rates?token=${{ secrets.CRON_SECRET }}"
