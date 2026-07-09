@@ -39,7 +39,7 @@ bot.action("volver_menu", async (ctx) => {
 bot.action("calcular", async (ctx) => {
   await ctx.answerCbQuery();
   await ctx.editMessageText(
-    "💵 <b>¿Cuánto cuesta el viaje?</b>\n\nUsa: <pre>/calcular [monto]</pre>\n\nEj: <b>/calcular 150</b>",
+    "💵 <b>¿Cuánto cuesta el viaje?</b>\n\nEj: <b>/calcular 150</b>",
     { parse_mode: "HTML" }
   );
 });
