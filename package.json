@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
-    "@vercel/cron": "^1.0.0",
     "telegraf": "^4.16.3"
   },
   "devDependencies": {

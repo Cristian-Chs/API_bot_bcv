@@ -1,13 +1,3 @@
-/**
- * Script para registrar el Webhook en Telegram.
- *
- * Uso:
- *   BOT_TOKEN=... WEBHOOK_URL=https://tu-app.vercel.app npx tsx api/register-webhook.ts
- *
- * O configúralo en .env y ejecuta:
- *   npm run register:webhook
- */
-
 async function registerWebhook() {
   const token = process.env.BOT_TOKEN;
   const webhookUrl = process.env.WEBHOOK_URL;
@@ -36,7 +26,7 @@ async function registerWebhook() {
       }
     );
 
-    const data = await res.json();
+    const data = await res.json() as { ok: boolean; description?: string };
 
     if (data.ok) {
       console.log("✅ Webhook registrado exitosamente");
@@ -46,9 +36,8 @@ async function registerWebhook() {
       process.exit(1);
     }
 
-    // Verificar estado
     const checkRes = await fetch(`https://api.telegram.org/bot${token}/getWebhookInfo`);
-    const checkData = await checkRes.json();
+    const checkData = await checkRes.json() as { ok: boolean; result: { url: string; pending_update_count: number } };
     if (checkData.ok) {
       console.log("\n📋 Información del Webhook:");
       console.log(`   URL: ${checkData.result.url}`);

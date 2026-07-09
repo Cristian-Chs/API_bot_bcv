@@ -3,10 +3,13 @@ import { calculateCommission, convertToVES, getCommissionPercentage } from "../.
 import { currencySelectorKeyboard } from "../keyboards";
 import type { Context } from "telegraf";
 
+const pendingAmounts = new Map<number, number>();
+
 export async function calcularHandler(ctx: Context): Promise<void> {
   const text = ctx.message && "text" in ctx.message ? ctx.message.text : "";
   const match = text.match(/(\d+[.,]?\d*)/);
-  const amountStr = ctx.payload || (match ? match[1] : "");
+  const amountText = text.replace("/calcular", "").trim();
+  const amountStr = amountText || (match ? match[1] : "");
 
   if (amountStr) {
     const amount = parseFloat(amountStr.replace(",", "."));
@@ -17,7 +20,7 @@ export async function calcularHandler(ctx: Context): Promise<void> {
       );
       return;
     }
-    (ctx.session as Record<string, unknown>).pendingAmount = amount;
+    if (ctx.from) pendingAmounts.set(ctx.from.id, amount);
     await ctx.reply(
       `💰 Monto registrado: <b>${amount.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b>\nSelecciona la moneda:`,
       { parse_mode: "HTML", reply_markup: currencySelectorKeyboard() }
@@ -31,8 +34,8 @@ export async function calcularHandler(ctx: Context): Promise<void> {
 }
 
 export async function processCalculation(ctx: Context, currency: string): Promise<void> {
-  const amount = (ctx.session as Record<string, unknown>).pendingAmount as number | undefined;
-  if (!amount) {
+  const userId = ctx.from?.id;
+  if (!userId || !pendingAmounts.has(userId)) {
     await ctx.editMessageText(
       "❌ No hay un monto registrado. Usa /calcular [monto] primero.",
       { parse_mode: "HTML" }
@@ -40,8 +43,11 @@ export async function processCalculation(ctx: Context, currency: string): Promis
     return;
   }
 
+  const amount = pendingAmounts.get(userId)!;
+  pendingAmounts.delete(userId);
+
   const rates = await getBCVRates();
-  const rate = rates[currency];
+  const rate = rates[currency as keyof typeof rates];
   if (!rate) {
     await ctx.editMessageText(
       `❌ No se pudo obtener la tasa ${currency} del BCV.`,

@@ -86,6 +86,13 @@ bot.action("admin_force_update", adminForceUpdateHandler);
 bot.action("admin_change_pct", adminChangePctHandler);
 bot.action("admin_broadcast", adminBroadcastHandler);
 
+// --- Modo polling ---
+if (process.argv.includes("--polling")) {
+  bot.launch().then(() => console.log("🤖 Bot iniciado en modo polling"));
+  process.once("SIGINT", () => bot.stop("SIGINT"));
+  process.once("SIGTERM", () => bot.stop("SIGTERM"));
+}
+
 // Text messages
 bot.on("text", async (ctx) => {
   const userId = ctx.from?.id;

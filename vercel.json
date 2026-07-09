@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "npm run db:generate && tsc",
+  "buildCommand": "npm run db:generate",
   "installCommand": "npm install",
   "functions": {
     "api/webhook.ts": {
@@ -10,12 +10,6 @@
       "maxDuration": 120
     }
   },
-  "crons": [
-    {
-      "path": "/api/cron/check-bcv",
-      "schedule": "*/30 * * * *"
-    }
-  ],
   "env": {
     "NODE_VERSION": "20.x"
   }

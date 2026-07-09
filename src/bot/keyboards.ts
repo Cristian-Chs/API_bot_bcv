@@ -1,32 +1,32 @@
-import { InlineKeyboard } from "telegraf";
+import { Markup } from "telegraf";
+import type { InlineKeyboardMarkup } from "telegraf/types";
 
-export function mainMenuKeyboard() {
-  return new InlineKeyboard()
-    .text("💰 Calcular Viaje", "calcular")
-    .text("📊 Tasas BCV", "tasas")
-    .row()
-    .text("👤 Ayuda", "ayuda");
+export function mainMenuKeyboard(): InlineKeyboardMarkup {
+  return Markup.inlineKeyboard([
+    Markup.button.callback("💰 Calcular Viaje", "calcular"),
+    Markup.button.callback("📊 Tasas BCV", "tasas"),
+    Markup.button.callback("👤 Ayuda", "ayuda"),
+  ]).reply_markup;
 }
 
-export function adminMenuKeyboard() {
-  return new InlineKeyboard()
-    .text("📈 Estadísticas", "admin_stats")
-    .text("🔄 Forzar Tasas", "admin_force_update")
-    .row()
-    .text("⚙️ Cambiar %", "admin_change_pct")
-    .text("📢 Mensaje Global", "admin_broadcast")
-    .row()
-    .text("🔙 Volver", "volver_menu");
+export function adminMenuKeyboard(): InlineKeyboardMarkup {
+  return Markup.inlineKeyboard([
+    [Markup.button.callback("📈 Estadísticas", "admin_stats"),
+     Markup.button.callback("🔄 Forzar Tasas", "admin_force_update")],
+    [Markup.button.callback("⚙️ Cambiar %", "admin_change_pct"),
+     Markup.button.callback("📢 Mensaje Global", "admin_broadcast")],
+    [Markup.button.callback("🔙 Volver", "volver_menu")],
+  ]).reply_markup;
 }
 
-export function currencySelectorKeyboard() {
-  return new InlineKeyboard()
-    .text("💵 USD", "monto_usd")
-    .text("💶 EUR", "monto_eur")
-    .row()
-    .text("🔙 Cancelar", "volver_menu");
+export function currencySelectorKeyboard(): InlineKeyboardMarkup {
+  return Markup.inlineKeyboard([
+    [Markup.button.callback("💵 USD", "monto_usd"),
+     Markup.button.callback("💶 EUR", "monto_eur")],
+    [Markup.button.callback("🔙 Cancelar", "volver_menu")],
+  ]).reply_markup;
 }
 
-export function backKeyboard() {
-  return new InlineKeyboard().text("🔙 Volver al Menú", "volver_menu");
+export function backKeyboard(): InlineKeyboardMarkup {
+  return Markup.inlineKeyboard([Markup.button.callback("🔙 Volver al Menú", "volver_menu")]).reply_markup;
 }

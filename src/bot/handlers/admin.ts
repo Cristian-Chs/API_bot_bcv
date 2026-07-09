@@ -1,3 +1,4 @@
+import { Telegraf } from "telegraf";
 import { prisma } from "../../utils/db";
 import { setAdminState, clearAdminState, getAdminState } from "../../utils/session-store";
 import { getBCVRates, getCachedRates } from "../../services/bcv";
@@ -61,7 +62,7 @@ export async function adminStatsHandler(ctx: Context): Promise<void> {
 
   await ctx.editMessageText(text, {
     parse_mode: "HTML",
-    reply_markup: adminMenuKeyboard(),
+    ...adminMenuKeyboard(),
   });
 }
 
@@ -88,7 +89,7 @@ export async function adminForceUpdateHandler(ctx: Context): Promise<void> {
   } catch {
     await ctx.editMessageText("❌ Error al actualizar tasas.", {
       parse_mode: "HTML",
-      reply_markup: adminMenuKeyboard(),
+      ...adminMenuKeyboard(),
     });
   }
 }
@@ -141,7 +142,8 @@ export async function handleAdminText(ctx: Context): Promise<void> {
   if (bcState) {
     await clearAdminState(userId, "awaiting_broadcast");
     await ctx.reply("📤 Iniciando broadcast...", { parse_mode: "HTML" });
-    await startBroadcast(ctx.telegram as never as import("telegraf").Telegraf, text);
+    const bot = new Telegraf(process.env.BOT_TOKEN || "");
+    await startBroadcast(bot, text);
     await ctx.reply(
       "✅ Broadcast iniciado. El cron job entregará los mensajes en lotes.",
       { parse_mode: "HTML" }
