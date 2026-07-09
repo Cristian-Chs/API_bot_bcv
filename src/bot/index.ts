@@ -1,0 +1,106 @@
+import { Telegraf } from "telegraf";
+import { getAdminState } from "../utils/session-store";
+import { startHandler } from "./handlers/start";
+import { calcularHandler, processCalculation } from "./handlers/calculate";
+import { tasasHandler } from "./handlers/rates";
+import {
+  adminHandler,
+  adminStatsHandler,
+  adminForceUpdateHandler,
+  adminChangePctHandler,
+  adminBroadcastHandler,
+  handleAdminText,
+} from "./handlers/admin";
+import { mainMenuKeyboard } from "./keyboards";
+
+const token = process.env.BOT_TOKEN;
+if (!token) {
+  throw new Error("BOT_TOKEN environment variable is required");
+}
+
+export const bot = new Telegraf(token);
+
+// --- Commands ---
+bot.start(startHandler);
+bot.command("calcular", calcularHandler);
+bot.command("tasas", tasasHandler);
+bot.command("admin", adminHandler);
+bot.command("ayuda", startHandler);
+
+// --- Callback queries ---
+bot.action("volver_menu", async (ctx) => {
+  await ctx.answerCbQuery();
+  await ctx.editMessageText(
+    "🏠 <b>Menú Principal</b>\n\nSelecciona una opción:",
+    { parse_mode: "HTML", reply_markup: mainMenuKeyboard() }
+  );
+});
+
+bot.action("calcular", async (ctx) => {
+  await ctx.answerCbQuery();
+  await ctx.editMessageText(
+    "💵 <b>¿Cuánto cuesta el viaje?</b>\n\nUsa: <pre>/calcular [monto]</pre>\n\nEj: <b>/calcular 150</b>",
+    { parse_mode: "HTML" }
+  );
+});
+
+bot.action("tasas", async (ctx) => {
+  await ctx.answerCbQuery();
+  await tasasHandler(ctx);
+});
+
+bot.action("ayuda", async (ctx) => {
+  await ctx.answerCbQuery();
+  const text = [
+    "👤 <b>Ayuda - Viajes Paraguana Bot</b>",
+    "",
+    "🔹 <b>/start</b> - Menú principal",
+    "🔹 <b>/calcular [monto]</b> - Calcular comisión",
+    "🔹 <b>/tasas</b> - Ver tasas BCV",
+    "🔹 <b>/admin</b> - Panel admin (dueño)",
+    "",
+    "📌 <b>¿Cómo funciona?</b>",
+    "1. Ingresa el monto del viaje en USD o EUR",
+    "2. El bot calcula el % de comisión",
+    "3. Convierte a Bolívares según tasa BCV",
+  ].join("\n");
+  await ctx.editMessageText(text, {
+    parse_mode: "HTML",
+    reply_markup: mainMenuKeyboard(),
+  });
+});
+
+bot.action("monto_usd", async (ctx) => {
+  await ctx.answerCbQuery();
+  await processCalculation(ctx, "USD");
+});
+
+bot.action("monto_eur", async (ctx) => {
+  await ctx.answerCbQuery();
+  await processCalculation(ctx, "EUR");
+});
+
+// Admin callbacks
+bot.action("admin_stats", adminStatsHandler);
+bot.action("admin_force_update", adminForceUpdateHandler);
+bot.action("admin_change_pct", adminChangePctHandler);
+bot.action("admin_broadcast", adminBroadcastHandler);
+
+// Text messages
+bot.on("text", async (ctx) => {
+  const userId = ctx.from?.id;
+  if (!userId) return;
+
+  const hasPctState = await getAdminState(userId, "awaiting_pct");
+  const hasBcState = await getAdminState(userId, "awaiting_broadcast");
+
+  if (hasPctState || hasBcState) {
+    await handleAdminText(ctx);
+    return;
+  }
+
+  await ctx.reply(
+    "❌ No entendí tu mensaje.\n\nUsa <b>/start</b> para el menú o <b>/calcular [monto]</b>.",
+    { parse_mode: "HTML" }
+  );
+});

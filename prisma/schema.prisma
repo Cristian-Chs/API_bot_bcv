@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              BigInt    @id
+  username        String?
+  firstName       String?   @map("first_name")
+  lastName        String?   @map("last_name")
+  languageCode    String?   @map("language_code")
+  isActive        Boolean   @default(true) @map("is_active")
+  isAdmin         Boolean   @default(false) @map("is_admin")
+  registeredAt    DateTime  @default(now()) @map("registered_at")
+  lastInteraction DateTime  @default(now()) @updatedAt @map("last_interaction")
+
+  @@map("users")
+}
+
+model RateHistory {
+  id              Int       @id @default(autoincrement())
+  currency        String    // "USD" | "EUR"
+  rate            Float
+  variationPercent Float?   @map("variation_percent")
+  source          String    @default("bcv_api")
+  recordedAt      DateTime  @default(now()) @map("recorded_at")
+
+  @@map("rate_history")
+}
+
+model BotConfig {
+  id          Int      @id @default(autoincrement())
+  key         String   @unique
+  value       String
+  description String?
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("bot_config")
+}
+
+model UserSession {
+  id               Int      @id @default(autoincrement())
+  userId           BigInt   @map("user_id")
+  state            String   // "awaiting_pct" | "awaiting_broadcast"
+  data             String?  // JSON con datos adicionales
+  createdAt        DateTime @default(now()) @map("created_at")
+  expiresAt        DateTime @map("expires_at")
+
+  @@unique([userId, state])
+  @@map("user_sessions")
+}
+
+model BroadcastCursor {
+  id              Int      @id @default(autoincrement())
+  lastUserId      BigInt?  @map("last_user_id")
+  isComplete      Boolean  @default(false) @map("is_complete")
+  messageContent  String   @map("message_content")
+  currency        String?
+  oldRate         Float?   @map("old_rate")
+  newRate         Float?   @map("new_rate")
+  variation       Float?
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("broadcast_cursor")
+}
