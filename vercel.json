@@ -1,15 +1,7 @@
 {
   "version": 2,
-  "buildCommand": "npm run db:generate",
   "installCommand": "npm install",
-  "functions": {
-    "api/webhook.ts": {
-      "maxDuration": 30
-    },
-    "api/cron/check-bcv.ts": {
-      "maxDuration": 120
-    }
-  },
+  "buildCommand": "npx prisma generate",
   "env": {
     "NODE_VERSION": "20.x"
   }
