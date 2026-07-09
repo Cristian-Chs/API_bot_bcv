@@ -27,6 +27,14 @@ export function currencySelectorKeyboard(): InlineKeyboardMarkup {
   ]).reply_markup;
 }
 
+export function confirmKeyboard(currency: string): InlineKeyboardMarkup {
+  const callbackData = `confirm_${currency}`;
+  return Markup.inlineKeyboard([
+    [Markup.button.callback("✅ Sí, calcular", callbackData),
+     Markup.button.callback("❌ Cancelar", "volver_menu")],
+  ]).reply_markup;
+}
+
 export function backKeyboard(): InlineKeyboardMarkup {
   return Markup.inlineKeyboard([Markup.button.callback("🔙 Volver al Menú", "volver_menu")]).reply_markup;
 }

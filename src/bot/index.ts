@@ -1,7 +1,7 @@
 import { Telegraf } from "telegraf";
 import { getAdminState } from "../utils/session-store";
 import { startHandler } from "./handlers/start";
-import { calcularHandler, processCalculation } from "./handlers/calculate";
+import { calcularHandler, processCalculation, confirmCalculation, setPendingAmount } from "./handlers/calculate";
 import { tasasHandler } from "./handlers/rates";
 import {
   adminHandler,
@@ -80,6 +80,16 @@ bot.action("monto_eur", async (ctx) => {
   await processCalculation(ctx, "EUR");
 });
 
+bot.action("confirm_USD", async (ctx) => {
+  await ctx.answerCbQuery();
+  await confirmCalculation(ctx, "USD");
+});
+
+bot.action("confirm_EUR", async (ctx) => {
+  await ctx.answerCbQuery();
+  await confirmCalculation(ctx, "EUR");
+});
+
 // Admin callbacks
 bot.action("admin_stats", adminStatsHandler);
 bot.action("admin_force_update", adminForceUpdateHandler);
@@ -104,6 +114,22 @@ bot.on("text", async (ctx) => {
   if (hasPctState || hasBcState) {
     await handleAdminText(ctx);
     return;
+  }
+
+  // Si el usuario escribe un número sin /calcular, iniciar flujo de cálculo
+  const text = ctx.message && "text" in ctx.message ? ctx.message.text : "";
+  const match = text.match(/^(\d+[.,]?\d*)$/);
+  if (match) {
+    const amount = parseFloat(match[1].replace(",", "."));
+    if (!isNaN(amount) && amount > 0) {
+      setPendingAmount(userId, amount);
+      const { currencySelectorKeyboard } = await import("./keyboards");
+      await ctx.reply(
+        `💰 Monto registrado: <b>${amount.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b>\n\nSelecciona la moneda:`,
+        { parse_mode: "HTML", reply_markup: currencySelectorKeyboard() }
+      );
+      return;
+    }
   }
 
   await ctx.reply(
